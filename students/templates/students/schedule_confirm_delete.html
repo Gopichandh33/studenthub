@@ -1,0 +1,22 @@
+{% extends "students/base.html" %}
+
+{% block title %}Delete schedule | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Confirm action</p>
+        <h1>Delete schedule?</h1>
+        <p class="muted">
+            Remove {{ schedule.student.name }}'s {{ schedule.get_weekday_display }}
+            {{ schedule.subject }} schedule
+            ({{ schedule.start_time|time:"g:i A" }} to {{ schedule.end_time|time:"g:i A" }})?
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button class="button danger" type="submit">Yes, delete schedule</button>
+                <a class="button secondary" href="{% url 'schedule_list' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

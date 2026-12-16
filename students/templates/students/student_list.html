@@ -1,0 +1,46 @@
+{% extends "students/base.html" %}
+
+{% block title %}Student records | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Database</p>
+        <h1>Student records</h1>
+        <p class="muted">Add, update, and remove students saved in your database.</p>
+        <div class="actions">
+            <a class="button" href="{% url 'add_student' %}">Add student</a>
+            <a class="button secondary" href="{% url 'home' %}">Dashboard</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll number</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>{{ student.roll_number }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.department }}</td>
+                            <td>
+                                <a href="{% url 'update_student' student.id %}">Edit</a>
+                                <a href="{% url 'delete_student' student.id %}">Delete</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="muted">No students yet. Add your first student to get started.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

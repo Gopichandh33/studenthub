@@ -1,0 +1,18 @@
+{% extends "students/base.html" %}
+
+{% block title %}{{ title }} | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Student details</p>
+        <h1>{{ title }}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="actions">
+                <button class="button" type="submit">Save student</button>
+                <a class="button secondary" href="{% url 'student_list' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

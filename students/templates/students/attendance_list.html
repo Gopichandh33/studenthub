@@ -1,0 +1,48 @@
+{% extends "students/base.html" %}
+
+{% block title %}Attendance | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Daily records</p>
+        <h1>Attendance</h1>
+        <p class="muted">Review and manage attendance by student and date.</p>
+        <div class="actions">
+            <a class="button" href="{% url 'add_attendance' %}">Record attendance</a>
+            <a class="button secondary" href="{% url 'home' %}">Dashboard</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Roll number</th>
+                        <th>Student</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_records %}
+                        <tr>
+                            <td>{{ record.date|date:"M j, Y" }}</td>
+                            <td>{{ record.student.roll_number }}</td>
+                            <td>{{ record.student.name }}</td>
+                            <td><span class="status-badge">{{ record.get_status_display }}</span></td>
+                            <td>{{ record.notes|default:"No notes"|truncatechars:60 }}</td>
+                            <td>
+                                <a href="{% url 'update_attendance' record.id %}">Edit</a>
+                                <a href="{% url 'delete_attendance' record.id %}">Delete</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="muted">No attendance records yet. Record attendance to get started.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

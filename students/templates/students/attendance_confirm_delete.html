@@ -1,0 +1,22 @@
+{% extends "students/base.html" %}
+
+{% block title %}Delete attendance | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Confirm action</p>
+        <h1>Delete attendance record?</h1>
+        <p class="muted">
+            Remove {{ attendance.student.name }}'s
+            {{ attendance.get_status_display|lower }} record for
+            {{ attendance.date|date:"M j, Y" }}?
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button class="button danger" type="submit">Yes, delete record</button>
+                <a class="button secondary" href="{% url 'attendance_list' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

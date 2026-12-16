@@ -1,0 +1,57 @@
+{% extends "students/base.html" %}
+
+{% block title %}Dashboard | StudentHub{% endblock %}
+
+{% block content %}
+    <section>
+        <p class="eyebrow">Student management</p>
+        <h1>Welcome, {{ user.username }}</h1>
+        <p class="muted">Manage student records from one place.</p>
+    </section>
+
+    <section class="stats" aria-label="Student statistics">
+        <div class="stat">
+            <strong>{{ total_students }}</strong>
+            <span class="muted">Total students</span>
+        </div>
+        <div class="stat">
+            <strong>{{ total_departments }}</strong>
+            <span class="muted">Departments</span>
+        </div>
+        <div class="stat">
+            <strong>{{ total_attendance }}</strong>
+            <span class="muted">Attendance records</span>
+        </div>
+        <div class="stat">
+            <strong>{{ total_schedules }}</strong>
+            <span class="muted">Schedule entries</span>
+        </div>
+    </section>
+
+    <section class="cards" aria-label="Student actions">
+        <a class="card" href="{% url 'student_list' %}">
+            <h2>Student records</h2>
+            <p>View, edit, or remove student details.</p>
+        </a>
+        <a class="card" href="{% url 'add_student' %}">
+            <h2>Add a student</h2>
+            <p>Save a new student in the database.</p>
+        </a>
+        <a class="card" href="{% url 'attendance_list' %}">
+            <h2>Attendance</h2>
+            <p>View and update daily attendance records.</p>
+        </a>
+        <a class="card" href="{% url 'add_attendance' %}">
+            <h2>Record attendance</h2>
+            <p>Mark a student present, absent, late, or excused.</p>
+        </a>
+        <a class="card" href="{% url 'schedule_list' %}">
+            <h2>Schedules</h2>
+            <p>View each student's weekly timetable.</p>
+        </a>
+        <a class="card" href="{% url 'add_schedule' %}">
+            <h2>Add schedule</h2>
+            <p>Schedule a subject, time, teacher, and room.</p>
+        </a>
+    </section>
+{% endblock %}

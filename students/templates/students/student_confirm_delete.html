@@ -1,0 +1,18 @@
+{% extends "students/base.html" %}
+
+{% block title %}Delete student | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Confirm action</p>
+        <h1>Delete student?</h1>
+        <p class="muted">This will permanently remove {{ student.name }} ({{ student.roll_number }}) from the database.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button class="button danger" type="submit">Yes, delete student</button>
+                <a class="button secondary" href="{% url 'student_list' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

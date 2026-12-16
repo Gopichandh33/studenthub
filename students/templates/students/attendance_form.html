@@ -1,0 +1,19 @@
+{% extends "students/base.html" %}
+
+{% block title %}{{ title }} | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Daily records</p>
+        <h1>{{ title }}</h1>
+        <p class="muted">Each student can have one attendance record per date.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="actions">
+                <button class="button" type="submit">Save attendance</button>
+                <a class="button secondary" href="{% url 'attendance_list' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

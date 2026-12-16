@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in | StudentHub</title>
+    {% include "students/includes/chatbot_assets.html" %}
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            display: grid;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+            place-items: center;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc 55%, #dbeafe);
+            color: #172554;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+        .login-card {
+            width: min(100%, 420px);
+            padding: 2.25rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            background: #fff;
+            box-shadow: 0 24px 70px rgb(23 37 84 / 12%);
+            animation: appear 450ms ease both;
+        }
+        h1 { margin: 0 0 .5rem; letter-spacing: -.04em; }
+        .hint { margin: 0 0 1.5rem; color: #64748b; }
+        label { display: block; margin: 1rem 0 .4rem; font-weight: 650; }
+        input {
+            width: 100%;
+            padding: .8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: .65rem;
+            font: inherit;
+        }
+        input:focus { outline: 3px solid #c7d2fe; border-color: #6366f1; }
+        button {
+            width: 100%;
+            margin-top: 1.25rem;
+            padding: .85rem;
+            border: 0;
+            border-radius: .7rem;
+            background: #4f46e5;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 180ms ease, background 180ms ease;
+        }
+        button:hover { transform: translateY(-2px); background: #4338ca; }
+        .error { color: #b91c1c; }
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <h1>Welcome back</h1>
+        <p class="hint">Log in to manage student records.</p>
+        {% if form.errors %}
+            <p class="error">Your username or password was incorrect. Please try again.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit">Log in</button>
+        </form>
+    </main>
+    {% include "students/includes/chatbot.html" %}
+</body>
+</html>

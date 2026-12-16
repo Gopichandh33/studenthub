@@ -1,0 +1,50 @@
+{% extends "students/base.html" %}
+
+{% block title %}Schedules | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Weekly timetable</p>
+        <h1>Student schedules</h1>
+        <p class="muted">Each student can have a separate weekly schedule. Overlapping times are not allowed.</p>
+        <div class="actions">
+            <a class="button" href="{% url 'add_schedule' %}">Add schedule</a>
+            <a class="button secondary" href="{% url 'home' %}">Dashboard</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th>Room</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                        <tr>
+                            <td>{{ schedule.get_weekday_display }}</td>
+                            <td>{{ schedule.start_time|time:"g:i A" }} to {{ schedule.end_time|time:"g:i A" }}</td>
+                            <td>{{ schedule.student.name }} ({{ schedule.student.roll_number }})</td>
+                            <td>{{ schedule.subject }}</td>
+                            <td>{{ schedule.teacher|default:"Not set" }}</td>
+                            <td>{{ schedule.room|default:"Not set" }}</td>
+                            <td>
+                                <a href="{% url 'update_schedule' schedule.id %}">Edit</a>
+                                <a href="{% url 'delete_schedule' schedule.id %}">Delete</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="muted">No schedules yet. Add a schedule to get started.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

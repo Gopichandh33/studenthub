@@ -1,0 +1,19 @@
+{% extends "students/base.html" %}
+
+{% block title %}{{ title }} | StudentHub{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">Weekly timetable</p>
+        <h1>{{ title }}</h1>
+        <p class="muted">Choose a student, weekday, subject, and time. A student's schedule cannot overlap.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="actions">
+                <button class="button" type="submit">Save schedule</button>
+                <a class="button secondary" href="{% url 'schedule_list' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}
