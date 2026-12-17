@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Request an account | StudentHub</title>
+    {% include "students/includes/chatbot_assets.html" %}
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            display: grid;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+            place-items: center;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc 55%, #dbeafe);
+            color: #172554;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+        main {
+            width: min(100%, 480px);
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            background: #fff;
+            box-shadow: 0 24px 70px rgb(23 37 84 / 12%);
+        }
+        h1 { margin: 0 0 .5rem; letter-spacing: -.04em; }
+        .hint { color: #64748b; line-height: 1.55; }
+        label { display: block; margin: 1rem 0 .4rem; font-weight: 650; }
+        input, select {
+            width: 100%;
+            padding: .8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: .65rem;
+            font: inherit;
+        }
+        input:focus, select:focus { outline: 3px solid #c7d2fe; border-color: #6366f1; }
+        button {
+            width: 100%;
+            margin-top: 1rem;
+            padding: .85rem;
+            border: 0;
+            border-radius: .7rem;
+            background: #4f46e5;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .errorlist, .error { color: #b91c1c; }
+        .helptext { display: block; margin-top: .35rem; color: #64748b; font-size: .82rem; }
+        a { color: #4338ca; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Request an account</h1>
+        <p class="hint">Choose the role you need. An administrator must review and approve your request before you can access records.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Submit request</button>
+        </form>
+        <p class="hint">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </main>
+    {% include "students/includes/chatbot.html" %}
+</body>
+</html>

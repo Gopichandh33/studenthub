@@ -74,6 +74,7 @@
             <input type="hidden" name="next" value="{{ next }}">
             <button type="submit">Log in</button>
         </form>
+        <p class="hint">Need an account? <a href="{% url 'signup' %}">Request access</a></p>
     </main>
     {% include "students/includes/chatbot.html" %}
 </body>

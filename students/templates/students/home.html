@@ -33,25 +33,31 @@
             <h2>Student records</h2>
             <p>View, edit, or remove student details.</p>
         </a>
-        <a class="card" href="{% url 'add_student' %}">
-            <h2>Add a student</h2>
-            <p>Save a new student in the database.</p>
-        </a>
+        {% if can_manage_students %}
+            <a class="card" href="{% url 'add_student' %}">
+                <h2>Add a student</h2>
+                <p>Save a new student in the database.</p>
+            </a>
+        {% endif %}
         <a class="card" href="{% url 'attendance_list' %}">
             <h2>Attendance</h2>
-            <p>View and update daily attendance records.</p>
+            <p>View daily attendance records for linked students.</p>
         </a>
-        <a class="card" href="{% url 'add_attendance' %}">
-            <h2>Record attendance</h2>
-            <p>Mark a student present, absent, late, or excused.</p>
-        </a>
+        {% if can_manage_attendance %}
+            <a class="card" href="{% url 'add_attendance' %}">
+                <h2>Record attendance</h2>
+                <p>Mark a student present, absent, late, or excused.</p>
+            </a>
+        {% endif %}
         <a class="card" href="{% url 'schedule_list' %}">
             <h2>Schedules</h2>
-            <p>View each student's weekly timetable.</p>
+            <p>View weekly timetables for linked students.</p>
         </a>
-        <a class="card" href="{% url 'add_schedule' %}">
-            <h2>Add schedule</h2>
-            <p>Schedule a subject, time, teacher, and room.</p>
-        </a>
+        {% if can_manage_attendance %}
+            <a class="card" href="{% url 'add_schedule' %}">
+                <h2>Add schedule</h2>
+                <p>Schedule a subject, time, teacher, and room.</p>
+            </a>
+        {% endif %}
     </section>
 {% endblock %}

@@ -2,7 +2,14 @@ from datetime import date, time
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from .models import Attendance, Schedule, Student
+from .models import (
+    Attendance,
+    GuardianLink,
+    Schedule,
+    Student,
+    TeacherAssignment,
+    UserProfile,
+)
 
 
 class StudentManagementTests(TestCase):
@@ -11,6 +18,12 @@ class StudentManagementTests(TestCase):
         self.user = user_model.objects.create_user(
             username='student-admin',
             password='test-password-123',
+        )
+        UserProfile.objects.create(
+            user=self.user,
+            requested_role=UserProfile.RequestedRole.STAFF,
+            role=UserProfile.Role.STAFF,
+            status=UserProfile.Status.APPROVED,
         )
         self.client.force_login(self.user)
         self.student_data = {
@@ -74,6 +87,159 @@ class StudentManagementTests(TestCase):
 
         self.assertRedirects(response, reverse('home'))
         self.assertTrue(response.wsgi_request.user.is_authenticated)
+
+    def test_public_signup_creates_pending_account_without_granting_requested_role(self):
+        self.client.logout()
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'username': 'new-student',
+                'email': 'new-student@example.com',
+                'requested_role': UserProfile.RequestedRole.STUDENT,
+                'password1': 'Safe-test-password-2026',
+                'password2': 'Safe-test-password-2026',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'registration/signup_success.html')
+        profile = UserProfile.objects.get(user__username='new-student')
+        self.assertEqual(profile.status, UserProfile.Status.PENDING)
+        self.assertEqual(profile.requested_role, UserProfile.RequestedRole.STUDENT)
+        self.assertEqual(profile.role, '')
+
+    def test_public_signup_cannot_request_administrator_role(self):
+        self.client.logout()
+
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'username': 'would-be-admin',
+                'email': 'would-be-admin@example.com',
+                'requested_role': UserProfile.Role.ADMIN,
+                'password1': 'Safe-test-password-2026',
+                'password2': 'Safe-test-password-2026',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            get_user_model().objects.filter(username='would-be-admin').exists()
+        )
+
+    def test_pending_user_cannot_access_student_records(self):
+        pending_user = get_user_model().objects.create_user(
+            username='waiting-user',
+            password='test-password-123',
+        )
+        UserProfile.objects.create(
+            user=pending_user,
+            requested_role=UserProfile.RequestedRole.STUDENT,
+        )
+        self.client.force_login(pending_user)
+
+        response = self.client.get(reverse('student_list'))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTemplateUsed(response, 'registration/account_pending.html')
+
+    def test_teacher_only_sees_assigned_students_and_cannot_manage_profiles(self):
+        teacher = get_user_model().objects.create_user(username='teacher')
+        UserProfile.objects.create(
+            user=teacher,
+            requested_role=UserProfile.RequestedRole.TEACHER,
+            role=UserProfile.Role.TEACHER,
+            status=UserProfile.Status.APPROVED,
+        )
+        assigned_student = Student.objects.create(**self.student_data)
+        other_student = Student.objects.create(
+            **{
+                **self.student_data,
+                'roll_number': 'STU-002',
+                'email': 'other@example.com',
+                'name': 'Other Student',
+            },
+        )
+        Attendance.objects.create(
+            student=assigned_student,
+            date=date(2026, 12, 16),
+            status=Attendance.Status.PRESENT,
+        )
+        Attendance.objects.create(
+            student=other_student,
+            date=date(2026, 12, 16),
+            status=Attendance.Status.ABSENT,
+        )
+        TeacherAssignment.objects.create(teacher=teacher, student=assigned_student)
+        self.client.force_login(teacher)
+
+        list_response = self.client.get(reverse('student_list'))
+
+        self.assertContains(list_response, assigned_student.name)
+        self.assertNotContains(list_response, other_student.name)
+        self.assertNotContains(list_response, 'Add student')
+        self.assertEqual(
+            self.client.get(reverse('add_student')).status_code,
+            403,
+        )
+        attendance_response = self.client.get(reverse('attendance_list'))
+        self.assertContains(attendance_response, assigned_student.name)
+        self.assertNotContains(attendance_response, other_student.name)
+
+    def test_student_only_sees_their_own_record_read_only(self):
+        student_user = get_user_model().objects.create_user(username='portal-student')
+        UserProfile.objects.create(
+            user=student_user,
+            requested_role=UserProfile.RequestedRole.STUDENT,
+            role=UserProfile.Role.STUDENT,
+            status=UserProfile.Status.APPROVED,
+        )
+        own_record = Student.objects.create(
+            **self.student_data,
+            portal_user=student_user,
+        )
+        other_record = Student.objects.create(
+            **{
+                **self.student_data,
+                'roll_number': 'STU-002',
+                'email': 'other@example.com',
+                'name': 'Other Student',
+            },
+        )
+        self.client.force_login(student_user)
+
+        response = self.client.get(reverse('student_list'))
+
+        self.assertContains(response, own_record.name)
+        self.assertNotContains(response, other_record.name)
+        self.assertNotContains(response, 'Edit')
+        self.assertEqual(self.client.get(reverse('add_student')).status_code, 403)
+
+    def test_parent_only_sees_linked_children(self):
+        parent_user = get_user_model().objects.create_user(username='portal-parent')
+        UserProfile.objects.create(
+            user=parent_user,
+            requested_role=UserProfile.RequestedRole.PARENT,
+            role=UserProfile.Role.PARENT,
+            status=UserProfile.Status.APPROVED,
+        )
+        child = Student.objects.create(**self.student_data)
+        other_student = Student.objects.create(
+            **{
+                **self.student_data,
+                'roll_number': 'STU-002',
+                'email': 'other@example.com',
+                'name': 'Other Student',
+            },
+        )
+        GuardianLink.objects.create(parent=parent_user, student=child)
+        self.client.force_login(parent_user)
+
+        response = self.client.get(reverse('student_list'))
+
+        self.assertContains(response, child.name)
+        self.assertNotContains(response, other_student.name)
+        self.assertEqual(self.client.get(reverse('add_student')).status_code, 403)
 
     def test_dashboard_shows_database_counts(self):
         student = Student.objects.create(**self.student_data)

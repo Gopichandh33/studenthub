@@ -6,9 +6,11 @@
     <section class="panel">
         <p class="eyebrow">Database</p>
         <h1>Student records</h1>
-        <p class="muted">Add, update, and remove students saved in your database.</p>
+        <p class="muted">
+            {% if can_manage %}Add, update, and remove student records.{% else %}Student records you are allowed to view.{% endif %}
+        </p>
         <div class="actions">
-            <a class="button" href="{% url 'add_student' %}">Add student</a>
+            {% if can_manage %}<a class="button" href="{% url 'add_student' %}">Add student</a>{% endif %}
             <a class="button secondary" href="{% url 'home' %}">Dashboard</a>
         </div>
         <div class="table-wrap">
@@ -19,7 +21,7 @@
                         <th>Name</th>
                         <th>Email</th>
                         <th>Department</th>
-                        <th>Actions</th>
+                        {% if can_manage %}<th>Actions</th>{% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -29,14 +31,18 @@
                             <td>{{ student.name }}</td>
                             <td>{{ student.email }}</td>
                             <td>{{ student.department }}</td>
-                            <td>
-                                <a href="{% url 'update_student' student.id %}">Edit</a>
-                                <a href="{% url 'delete_student' student.id %}">Delete</a>
-                            </td>
+                            {% if can_manage %}
+                                <td>
+                                    <a href="{% url 'update_student' student.id %}">Edit</a>
+                                    <a href="{% url 'delete_student' student.id %}">Delete</a>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="5" class="muted">No students yet. Add your first student to get started.</td>
+                            <td colspan="{% if can_manage %}5{% else %}4{% endif %}" class="muted">
+                                {% if can_manage %}No students yet. Add your first student to get started.{% else %}No linked student records are available.{% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
